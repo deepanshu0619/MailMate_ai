@@ -1,0 +1,39 @@
+{
+  "manifest_version": 3,
+  "name": "MailMate AI",
+  "version": "0.1.0",
+  "description": "AI-powered email response assistant for Gmail. Draft replies locally - never sends automatically.",
+  "permissions": ["storage", "scripting"],
+  "host_permissions": ["https://mail.google.com/*", "http://localhost:3001/*"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://mail.google.com/*"],
+      "js": ["utils/emailParser.js", "content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_title": "MailMate AI",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "web_accessible_resources": [
+    {
+      "resources": ["popup.html", "popup.js", "popup.css", "popup-brutal.css", "services/api.js"],
+      "matches": ["https://mail.google.com/*"]
+    }
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}

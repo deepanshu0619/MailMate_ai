@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MailMate AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="popup.css" />
+  <link rel="stylesheet" href="popup-brutal.css" />
+</head>
+<body>
+  <div class="blob-layer" aria-hidden="true">
+    <canvas id="shader-canvas-ANIMATION_6" style="display:block;width:100%;height:100%"></canvas>
+  </div>
+
+  <header class="app-header">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">MM</span>
+      <div class="brand-text">
+        <h1>MailMate AI</h1>
+        <span class="tagline">Smart email replies</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="animToggleBtn" class="icon-btn" type="button" title="Toggle animated background" aria-label="Toggle animated background" aria-pressed="false">✦</button>
+      <button id="themeToggleBtn" class="icon-btn" type="button" title="Switch theme" aria-label="Switch theme" aria-pressed="false">◐</button>
+      <button id="refreshBtn" class="icon-btn" type="button" title="Refresh email" aria-label="Refresh email">↻</button>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <div class="status-banner">
+      <span class="status-dot" aria-hidden="true"></span>
+      <span id="statusText">Email detected</span>
+    </div>
+
+    <section class="section">
+      <div class="segmented" id="sourceGroup" role="radiogroup" aria-label="Email source">
+        <button type="button" class="segment selected" data-value="auto" role="radio" aria-checked="true">Auto fetch</button>
+        <button type="button" class="segment" data-value="manual" role="radio" aria-checked="false">Manual input</button>
+      </div>
+    </section>
+
+    <section class="email-preview" id="emailPreview">
+      <div class="preview-row hidden" id="previewFromRow">
+        <span class="preview-label">From</span>
+        <span id="emailFrom" class="preview-value"></span>
+      </div>
+      <div class="preview-row hidden" id="previewSubjectRow">
+        <span class="preview-label">Subject</span>
+        <span id="emailSubject" class="preview-value"></span>
+      </div>
+      <div class="preview-row hidden" id="previewThreadRow">
+        <span class="preview-label">Thread</span>
+        <span id="emailThreadCount" class="preview-value"></span>
+      </div>
+      <div class="preview-row" id="previewMessageRow">
+        <span class="preview-label">Reply to</span>
+        <select id="messageSelect" class="preview-value preview-select" aria-label="Message to reply to"></select>
+      </div>
+      <p id="emailSnippet" class="email-snippet"></p>
+    </section>
+
+    <section class="section manual-section hidden" id="manualSection">
+      <label class="custom-label" for="manualFrom">From</label>
+      <input
+        id="manualFrom"
+        class="custom-input"
+        type="text"
+        placeholder="Sender name or email"
+        autocomplete="off"
+      />
+      <label class="custom-label" for="manualSubject">Subject</label>
+      <input
+        id="manualSubject"
+        class="custom-input"
+        type="text"
+        placeholder="Email subject"
+        autocomplete="off"
+      />
+      <label class="custom-label" for="manualBody">Email content</label>
+      <textarea
+        id="manualBody"
+        class="custom-input manual-body"
+        rows="5"
+        placeholder="Paste the email content here..."
+      ></textarea>
+    </section>
+
+    <section class="section">
+      <h2>Tone</h2>
+      <div class="chip-grid chip-grid--wrap" id="toneGrid" role="radiogroup" aria-label="Tone">
+        <button type="button" class="chip selected" data-value="professional" role="radio" aria-checked="true">Professional</button>
+        <button type="button" class="chip" data-value="friendly" role="radio" aria-checked="false">Friendly</button>
+        <button type="button" class="chip" data-value="casual" role="radio" aria-checked="false">Casual</button>
+        <button type="button" class="chip" data-value="formal" role="radio" aria-checked="false">Formal</button>
+        <button type="button" class="chip" data-value="concise" role="radio" aria-checked="false">Concise</button>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Response length</h2>
+      <div class="segmented" id="lengthGroup" role="radiogroup" aria-label="Response length">
+        <button type="button" class="segment" data-value="short" role="radio" aria-checked="false">Short</button>
+        <button type="button" class="segment selected" data-value="medium" role="radio" aria-checked="true">Medium</button>
+        <button type="button" class="segment" data-value="detailed" role="radio" aria-checked="false">Detailed</button>
+      </div>
+    </section>
+
+    <button id="generateBtn" class="btn-primary" type="button" disabled>
+      <span class="btn-spinner" aria-hidden="true"></span>
+      <span class="btn-label">✨ Generate Reply</span>
+    </button>
+
+    <section id="responseCard" class="response-card hidden">
+      <div class="response-header">
+        <span class="response-title">Generated Reply</span>
+        <button id="dismissBtn" class="icon-btn" type="button" aria-label="Dismiss draft">✕</button>
+      </div>
+      <textarea id="responseText" class="response-text" rows="6" spellcheck="false" aria-label="Generated reply (editable)"></textarea>
+      <p id="responseError" class="response-error hidden"></p>
+      <div class="response-actions">
+        <button id="regenerateBtn" class="btn-secondary" type="button">
+          <span class="btn-label">Regenerate</span>
+        </button>
+        <button id="copyBtn" class="btn-secondary" type="button">Copy</button>
+        <button id="insertBtn" class="btn-secondary" type="button">Insert into Gmail</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <span class="footer-heart" aria-hidden="true">❤</span>
+    <span>made with love ~MD Developers</span>
+  </footer>
+
+  <script src="services/api.js"></script>
+  <script src="popup.js"></script>
+  <script src="background-animation.js"></script>
+</body>
+</html>
